@@ -1,0 +1,15 @@
+packages:
+  "framer-motion": "For premium, smooth scroll reveals and layout animations"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "@tabler/icons-react": "For crisp, premium UI icons"
+
+images:
+  - path: "artifacts/portfolio/public/images/hero-abstract.png"
+    description: "Dark, cinematic abstract 3d glass shapes floating in deep space with subtle blue and green lighting, highly detailed, 8k"
+    aspect_ratio: "16:9"
+
+notes:
+  - No backend required. All data is hardcoded.
+  - Theme state is persisted in localStorage.
+  - Animations rely on framer-motion and CSS.
