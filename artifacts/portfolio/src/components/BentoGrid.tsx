@@ -74,7 +74,7 @@ export function BentoGrid() {
                 <h4 className="font-bold">Education</h4>
               </div>
               <h3 className="text-xl font-bold text-foreground">B.Tech Computer Engineering</h3>
-              <p className="text-muted-foreground">LJIET • 2019–2023</p>
+              <p className="text-muted-foreground">LJIET • 2020–2024</p>
             </div>
             <div className="text-right relative z-10">
               <div className="text-3xl font-display font-bold text-primary">9.12</div>
@@ -102,7 +102,7 @@ export function BentoGrid() {
             viewport={{ once: true }}
             transition={{ delay: 0.5 }}
             className="glass-card rounded-3xl p-6 flex flex-col justify-center group cursor-pointer hover:bg-primary hover:text-primary-foreground hover:border-transparent transition-colors duration-300"
-            onClick={() => window.open('https://github.com/rahulshah', '_blank')}
+            onClick={() => window.open('https://github.com/RahulShah0810', '_blank')}
           >
             <Github className="w-8 h-8 mb-4 group-hover:text-primary-foreground text-foreground transition-colors" />
             <h4 className="font-bold mb-1">GitHub</h4>
