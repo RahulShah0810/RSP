@@ -1,15 +1,936 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Rahul Shah Portfolio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul Shah — Software Engineer</title>
+  <meta name="description" content="Rahul Shah — Software Engineer specializing in .NET Core, RESTful APIs, and scalable backend systems based in Ahmedabad, India." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Courier New"', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ── Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0a;
+      color: #f8f8f8;
+      transition: background 0.3s, color 0.3s;
+      -webkit-font-smoothing: antialiased;
+    }
+    html.light body  { background: #ffffff; color: #0a0a0a; }
+
+    /* ── Custom scrollbar ─────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+    html.light ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); }
+
+    /* ── Glassmorphism ────────────────────────────────── */
+    .glass {
+      background: rgba(255,255,255,.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    html.light .glass {
+      background: rgba(0,0,0,.04);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .glass-card {
+      background: rgba(17,17,17,.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.08);
+      transition: border-color .3s, box-shadow .3s;
+    }
+    html.light .glass-card {
+      background: rgba(248,248,248,.8);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .glass-card:hover { border-color: rgba(59,130,246,.35); }
+
+    /* ── Blob animations ──────────────────────────────── */
+    @keyframes blob {
+      0%   { transform: translate(0,0) scale(1); }
+      33%  { transform: translate(30px,-50px) scale(1.1); }
+      66%  { transform: translate(-20px,20px) scale(.9); }
+      100% { transform: translate(0,0) scale(1); }
+    }
+    .blob { animation: blob 10s infinite alternate ease-in-out; }
+    .blob-delay-2 { animation-delay: 2s; }
+    .blob-delay-4 { animation-delay: 4s; }
+
+    /* ── Scroll reveal ────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.revealed { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+    .reveal-delay-5 { transition-delay: .5s; }
+
+    /* ── Tilt cards ───────────────────────────────────── */
+    .tilt-card { transition: transform .2s ease-out; will-change: transform; transform-style: preserve-3d; }
+
+    /* ── Pulsing dot ──────────────────────────────────── */
+    @keyframes ping { 75%,100%{ transform:scale(2); opacity:0; } }
+    .ping { animation: ping 1.2s cubic-bezier(0,0,.2,1) infinite; }
+
+    /* ── Bounce ───────────────────────────────────────── */
+    @keyframes bounce { 0%,100%{transform:translateY(-20%);} 50%{transform:none;} }
+    .bounce-anim { animation: bounce 1s infinite; }
+
+    /* ── Preloader ────────────────────────────────────── */
+    #preloader {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0a0a0a;
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    html.light #preloader { background: #ffffff; }
+    #preloader.hide { opacity: 0; transform: translateY(-50px); pointer-events: none; }
+
+    /* ── Preloader ring ───────────────────────────────── */
+    #preloader-ring {
+      stroke-dasharray: 301.59;
+      stroke-dashoffset: 301.59;
+      transition: stroke-dashoffset .08s ease-out;
+      stroke: #3b82f6;
+    }
+
+    /* ── Navbar ───────────────────────────────────────── */
+    #navbar { transition: padding .3s; }
+    #navbar.scrolled { padding-top: .75rem; padding-bottom: .75rem; }
+    #nav-inner.scrolled {
+      background: rgba(10,10,10,.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    html.light #nav-inner.scrolled {
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+
+    /* ── Hero gradient ────────────────────────────────── */
+    .hero-gradient {
+      background: radial-gradient(ellipse at top left, rgba(59,130,246,.15), transparent 60%),
+                  radial-gradient(ellipse at bottom right, rgba(139,92,246,.1), transparent 60%);
+    }
+
+    /* ── Typography helpers ───────────────────────────── */
+    .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .text-muted { color: #9ca3af; }
+    html.light .text-muted { color: #6b7280; }
+    .text-primary { color: #3b82f6; }
+
+    /* ── Badge / pill ─────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .375rem .875rem; border-radius: 9999px;
+      border: 1px solid rgba(59,130,246,.25);
+      background: rgba(59,130,246,.07);
+      color: #3b82f6; font-size: .8rem; font-weight: 500;
+    }
+
+    /* ── Buttons ──────────────────────────────────────── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .875rem 2rem; border-radius: 9999px;
+      background: #3b82f6; color: #fff; font-weight: 600;
+      box-shadow: 0 8px 20px rgba(59,130,246,.3);
+      transition: transform .2s, box-shadow .2s;
+      text-decoration: none; font-size: .95rem;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(59,130,246,.35); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .875rem 2rem; border-radius: 9999px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.04);
+      color: #f8f8f8; font-weight: 600;
+      transition: transform .2s, background .2s;
+      text-decoration: none; font-size: .95rem;
+    }
+    html.light .btn-outline { border-color: rgba(0,0,0,.12); color: #0a0a0a; background: transparent; }
+    .btn-outline:hover { transform: translateY(-2px); background: rgba(255,255,255,.08); }
+    html.light .btn-outline:hover { background: rgba(0,0,0,.04); }
+
+    /* ── Section headings ─────────────────────────────── */
+    .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; }
+
+    /* ── Timeline ─────────────────────────────────────── */
+    .timeline { border-left: 2px solid rgba(255,255,255,.08); }
+    html.light .timeline { border-left: 2px solid rgba(0,0,0,.1); }
+    .timeline-dot {
+      width: 1.1rem; height: 1.1rem; border-radius: 50%;
+      background: #3b82f6;
+      border: 3px solid #0a0a0a;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.3);
+      flex-shrink: 0;
+    }
+    html.light .timeline-dot { border-color: #ffffff; }
+
+    /* ── Tag chip ─────────────────────────────────────── */
+    .chip {
+      display: inline-block; padding: .25rem .75rem; border-radius: 9999px;
+      background: rgba(255,255,255,.07); color: #d1d5db;
+      font-size: .75rem; font-weight: 500;
+    }
+    html.light .chip { background: rgba(0,0,0,.06); color: #374151; }
+
+    /* ── Input / Textarea ─────────────────────────────── */
+    .form-input {
+      width: 100%; padding: .875rem 1.25rem; border-radius: .75rem;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+      color: inherit; font-family: inherit; font-size: .95rem;
+      transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    html.light .form-input { background: rgba(0,0,0,.03); border-color: rgba(0,0,0,.1); }
+    .form-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    .form-input::placeholder { color: rgba(156,163,175,.5); }
+    textarea.form-input { resize: none; }
+
+    /* ── Toast ────────────────────────────────────────── */
+    @keyframes fade-up { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9000;
+      padding: 1rem 1.25rem; border-radius: .875rem;
+      animation: fade-up .3s ease;
+      transition: opacity .3s, transform .3s;
+      min-width: 260px; max-width: 340px;
+    }
+
+    /* ── Bento grid ───────────────────────────────────── */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 160px;
+      gap: 1rem;
+    }
+    @media(max-width:768px){
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .bento-main { grid-column: span 2; grid-row: span 2; }
+      .bento-edu  { grid-column: span 2; }
+    }
+    @media(max-width:480px){
+      .bento-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+      .bento-main { grid-column: span 1; grid-row: span 1; min-height: 220px; }
+      .bento-edu  { grid-column: span 1; min-height: 110px; }
+    }
+
+    /* ── Responsive hero text ─────────────────────────── */
+    @media(max-width:640px){
+      .hero-h1 { font-size: 2.4rem; line-height: 1.1; }
+    }
+
+    /* ── Icon circle (contact) ────────────────────────── */
+    .icon-circle {
+      width: 2.75rem; height: 2.75rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #3b82f6; flex-shrink: 0;
+    }
+
+    /* ── Social icon ──────────────────────────────────── */
+    .social-btn {
+      width: 2.75rem; height: 2.75rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,.12);
+      color: inherit; transition: transform .2s, color .2s, border-color .2s;
+      text-decoration: none;
+    }
+    html.light .social-btn { border-color: rgba(0,0,0,.1); }
+    .social-btn:hover { transform: translateY(-3px); color: #3b82f6; border-color: rgba(59,130,246,.4); }
+
+    /* ── Gradient text ────────────────────────────────── */
+    .gradient-text {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Mobile menu ──────────────────────────────────── */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══════════════════ PRELOADER ═══════════════════ -->
+<div id="preloader">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;">
+    <!-- Logo box with ring -->
+    <div style="position:relative;width:6rem;height:6rem;display:flex;align-items:center;justify-content:center;border-radius:1rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);">
+      <span class="font-display" style="font-size:2rem;font-weight:700;letter-spacing:-.04em;">RS</span>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/>
+        <circle id="preloader-ring" cx="50" cy="50" r="48" fill="none" stroke-width="2"/>
+      </svg>
+    </div>
+    <!-- Counter -->
+    <div id="preloader-counter" class="font-mono text-muted" style="font-size:.8rem;font-weight:500;letter-spacing:.2em;">000 %</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════ NAVBAR ═══════════════════════ -->
+<header id="navbar" style="position:fixed;top:0;left:0;right:0;z-index:500;padding:1.25rem 0;">
+  <div style="max-width:72rem;margin:0 auto;padding:0 1.25rem;">
+    <div id="nav-inner" style="display:flex;align-items:center;justify-content:space-between;border-radius:9999px;padding:.75rem 1.5rem;transition:all .4s;">
+
+      <!-- Logo -->
+      <a href="#" class="font-display" style="font-size:1.2rem;font-weight:700;letter-spacing:-.04em;text-decoration:none;color:inherit;">
+        RS<span class="text-primary">.</span>
+      </a>
+
+      <!-- Desktop links -->
+      <ul style="display:flex;align-items:center;gap:1.75rem;list-style:none;margin:0;padding:0;" class="hidden-mobile">
+        <li><a href="#about"      style="text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:color .2s;" onmouseover="this.style.color='inherit'" onmouseout="this.style.color='#9ca3af'">About</a></li>
+        <li><a href="#experience" style="text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:color .2s;" onmouseover="this.style.color='inherit'" onmouseout="this.style.color='#9ca3af'">Experience</a></li>
+        <li><a href="#projects"   style="text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:color .2s;" onmouseover="this.style.color='inherit'" onmouseout="this.style.color='#9ca3af'">Projects</a></li>
+        <li><a href="#contact"    style="text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:color .2s;" onmouseover="this.style.color='inherit'" onmouseout="this.style.color='#9ca3af'">Contact</a></li>
+      </ul>
+
+      <!-- Right controls -->
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <!-- Theme toggle -->
+        <button id="theme-toggle" aria-label="Toggle theme" onclick="toggleTheme()" style="width:2.25rem;height:2.25rem;border-radius:50%;border:none;background:rgba(255,255,255,.06);cursor:pointer;display:flex;align-items:center;justify-content:center;color:inherit;transition:background .2s;">
+          <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <!-- Hamburger (mobile) -->
+        <button id="hamburger" aria-label="Toggle menu" onclick="toggleMenu()" style="display:none;width:2.25rem;height:2.25rem;border-radius:50%;border:none;background:rgba(255,255,255,.06);cursor:pointer;align-items:center;justify-content:center;color:inherit;">
+          <svg id="icon-menu" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          <svg id="icon-x" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile dropdown -->
+    <div id="mobile-menu" class="glass" style="margin-top:.5rem;border-radius:1.25rem;overflow:hidden;padding:.5rem;">
+      <a href="#about"      onclick="closeMenu()" style="display:block;padding:.75rem 1rem;border-radius:.75rem;text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:background .2s,color .2s;" onmouseover="this.style.background='rgba(255,255,255,.06)';this.style.color='inherit'" onmouseout="this.style.background='';this.style.color='#9ca3af'">About</a>
+      <a href="#experience" onclick="closeMenu()" style="display:block;padding:.75rem 1rem;border-radius:.75rem;text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:background .2s,color .2s;" onmouseover="this.style.background='rgba(255,255,255,.06)';this.style.color='inherit'" onmouseout="this.style.background='';this.style.color='#9ca3af'">Experience</a>
+      <a href="#projects"   onclick="closeMenu()" style="display:block;padding:.75rem 1rem;border-radius:.75rem;text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:background .2s,color .2s;" onmouseover="this.style.background='rgba(255,255,255,.06)';this.style.color='inherit'" onmouseout="this.style.background='';this.style.color='#9ca3af'">Projects</a>
+      <a href="#contact"    onclick="closeMenu()" style="display:block;padding:.75rem 1rem;border-radius:.75rem;text-decoration:none;font-size:.875rem;font-weight:500;color:#9ca3af;transition:background .2s,color .2s;" onmouseover="this.style.background='rgba(255,255,255,.06)';this.style.color='inherit'" onmouseout="this.style.background='';this.style.color='#9ca3af'">Contact</a>
+      <div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid rgba(255,255,255,.06);">
+        <a href="mailto:rahul0810shah@gmail.com" style="display:block;padding:.75rem 1rem;border-radius:.75rem;text-decoration:none;font-size:.875rem;font-weight:600;color:#3b82f6;">rahul0810shah@gmail.com</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<!-- ═══════════════════ HERO ══════════════════════════ -->
+<section style="position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:5rem;">
+
+  <!-- Mesh gradient blobs -->
+  <div style="position:absolute;inset:0;pointer-events:none;opacity:.35;">
+    <div class="blob" style="position:absolute;top:20%;left:20%;width:28rem;height:28rem;background:rgba(59,130,246,.35);border-radius:50%;filter:blur(100px);"></div>
+    <div class="blob blob-delay-2" style="position:absolute;top:30%;right:20%;width:28rem;height:28rem;background:rgba(139,92,246,.25);border-radius:50%;filter:blur(100px);"></div>
+    <div class="blob blob-delay-4" style="position:absolute;bottom:20%;left:35%;width:24rem;height:24rem;background:rgba(99,102,241,.2);border-radius:50%;filter:blur(100px);"></div>
+  </div>
+
+  <!-- Dot grid -->
+  <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);background-size:24px 24px;mask-image:linear-gradient(to bottom,white,transparent);-webkit-mask-image:linear-gradient(to bottom,white,transparent);pointer-events:none;"></div>
+
+  <div style="max-width:56rem;margin:0 auto;padding:0 1.25rem;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:1;">
+
+    <!-- Available badge -->
+    <div class="badge reveal" style="margin-bottom:2rem;">
+      <span style="position:relative;display:inline-flex;width:.5rem;height:.5rem;">
+        <span class="ping" style="position:absolute;inset:0;border-radius:50%;background:#3b82f6;opacity:.75;"></span>
+        <span style="position:relative;display:inline-flex;width:.5rem;height:.5rem;border-radius:50%;background:#3b82f6;"></span>
+      </span>
+      Available for Work
+    </div>
+
+    <!-- Headline -->
+    <h1 class="font-display hero-h1 reveal reveal-delay-1" style="font-size:clamp(2.5rem,7vw,5.5rem);font-weight:800;letter-spacing:-.04em;line-height:1.08;margin-bottom:1.5rem;">
+      Architecting Scalable<br>
+      <span class="gradient-text">Digital Ecosystems</span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="reveal reveal-delay-2" style="font-size:clamp(1rem,2.5vw,1.2rem);font-weight:300;color:#9ca3af;max-width:40rem;margin-bottom:2.5rem;line-height:1.7;">
+      Software Engineer specializing in .NET Core and RESTful APIs. Building robust, high-performance applications from Ahmedabad, India.
+    </p>
+
+    <!-- CTAs -->
+    <div class="reveal reveal-delay-3" style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;">
+      <a href="#projects" class="btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        View Projects
+      </a>
+      <a href="Rahul_Shah_Resume.pdf" target="_blank" rel="noopener" class="btn-outline">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Download Resume
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ BENTO GRID (Toolkit) ══════════ -->
+<section id="about" style="padding:6rem 0;">
+  <div style="max-width:72rem;margin:0 auto;padding:0 1.25rem;">
+
+    <div class="reveal" style="margin-bottom:3.5rem;">
+      <h2 class="section-title" style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:.75rem;">Toolkit &amp; Background</h2>
+      <p class="text-muted" style="font-size:1.05rem;">The technologies I use to build robust solutions.</p>
+    </div>
+
+    <div class="bento-grid">
+
+      <!-- Core Stack (large 2×2) -->
+      <div class="glass-card bento-main reveal" style="grid-column:span 2;grid-row:span 2;border-radius:1.5rem;padding:2rem;position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,130,246,.08),transparent);opacity:0;transition:opacity .4s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0"></div>
+        <svg style="width:2.5rem;height:2.5rem;color:#3b82f6;margin-bottom:1.5rem;" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#3b82f6" stroke-width="2" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <h3 class="font-display" style="font-size:1.4rem;font-weight:700;margin-bottom:.5rem;">Core Stack</h3>
+        <p class="text-muted" style="font-size:.9rem;margin-bottom:1.5rem;line-height:1.6;">Specializing in scalable enterprise architectures and high-performance backend systems.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
+          <span style="padding:.4rem 1rem;border-radius:.625rem;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#3b82f6;font-size:.8rem;font-weight:600;">C#</span>
+          <span style="padding:.4rem 1rem;border-radius:.625rem;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#3b82f6;font-size:.8rem;font-weight:600;">.NET Core</span>
+          <span style="padding:.4rem 1rem;border-radius:.625rem;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#3b82f6;font-size:.8rem;font-weight:600;">RESTful APIs</span>
+          <span style="padding:.4rem 1rem;border-radius:.625rem;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#3b82f6;font-size:.8rem;font-weight:600;">JWT Auth</span>
+        </div>
+      </div>
+
+      <!-- Databases -->
+      <div class="glass-card reveal reveal-delay-1" style="border-radius:1.5rem;padding:1.5rem;display:flex;flex-direction:column;justify-content:center;">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-bottom:1rem;opacity:.8;"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <h4 class="font-display" style="font-weight:700;margin-bottom:.25rem;font-size:.95rem;">Databases</h4>
+        <p class="text-muted" style="font-size:.8rem;">SQL Server, PostgreSQL</p>
+      </div>
+
+      <!-- Cloud & Auth -->
+      <div class="glass-card reveal reveal-delay-2" style="border-radius:1.5rem;padding:1.5rem;display:flex;flex-direction:column;justify-content:center;">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-bottom:1rem;opacity:.8;"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        <h4 class="font-display" style="font-weight:700;margin-bottom:.25rem;font-size:.95rem;">Cloud &amp; Auth</h4>
+        <p class="text-muted" style="font-size:.8rem;">Firebase, JWT, RBAC</p>
+      </div>
+
+      <!-- Education (2 cols) -->
+      <div class="glass-card bento-edu reveal reveal-delay-3" style="grid-column:span 2;border-radius:1.5rem;padding:1.75rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+          <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;">
+            <svg width="18" height="18" fill="none" stroke="#3b82f6" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span style="font-size:.8rem;font-weight:600;color:#3b82f6;">Education</span>
+          </div>
+          <h3 class="font-display" style="font-size:1.05rem;font-weight:700;margin-bottom:.2rem;">B.Tech Computer Engineering</h3>
+          <p class="text-muted" style="font-size:.85rem;">LJIET &bull; 2020 – 2024</p>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div class="font-display text-primary" style="font-size:2.25rem;font-weight:800;line-height:1;">9.12</div>
+          <p class="text-muted" style="font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-top:.15rem;">CPI</p>
+        </div>
+      </div>
+
+      <!-- Frontend -->
+      <div class="glass-card reveal reveal-delay-4" style="border-radius:1.5rem;padding:1.5rem;display:flex;flex-direction:column;justify-content:center;">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-bottom:1rem;opacity:.8;"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <h4 class="font-display" style="font-weight:700;margin-bottom:.25rem;font-size:.95rem;">Frontend</h4>
+        <p class="text-muted" style="font-size:.8rem;">HTML, CSS, JavaScript</p>
+      </div>
+
+      <!-- GitHub -->
+      <div class="glass-card reveal reveal-delay-5" onclick="window.open('https://github.com/RahulShah0810','_blank')" style="border-radius:1.5rem;padding:1.5rem;display:flex;flex-direction:column;justify-content:center;cursor:pointer;transition:background .3s,border-color .3s;">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-bottom:1rem;opacity:.8;"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        <h4 class="font-display" style="font-weight:700;margin-bottom:.25rem;font-size:.95rem;">GitHub</h4>
+        <p class="text-muted" style="font-size:.8rem;">View Activity &rarr;</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ EXPERIENCE ════════════════════ -->
+<section id="experience" style="padding:6rem 0;">
+  <div style="max-width:52rem;margin:0 auto;padding:0 1.25rem;">
+
+    <div class="reveal" style="margin-bottom:3.5rem;">
+      <h2 class="section-title" style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:.75rem;">Experience</h2>
+      <p class="text-muted" style="font-size:1.05rem;">My professional journey so far.</p>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline" style="margin-left:1rem;padding-left:2.5rem;display:flex;flex-direction:column;gap:3rem;">
+
+      <!-- Job 1 -->
+      <div class="reveal" style="position:relative;">
+        <div class="timeline-dot" style="position:absolute;left:-3.1rem;top:.35rem;"></div>
+        <div class="glass-card" style="border-radius:1.5rem;padding:2rem;position:relative;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(59,130,246,.04),transparent);pointer-events:none;"></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:1.25rem;">
+            <div>
+              <h3 class="font-display" style="font-size:1.15rem;font-weight:700;margin-bottom:.35rem;">Software Engineer</h3>
+              <div style="display:flex;align-items:center;gap:.4rem;color:#3b82f6;font-size:.9rem;font-weight:500;">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Unique IT Solution — Ahmedabad, India
+              </div>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;padding:.3rem .875rem;border-radius:9999px;background:rgba(255,255,255,.06);white-space:nowrap;flex-shrink:0;" class="text-muted">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              June 2024 – Present
+            </div>
+          </div>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.75rem;">
+            <li style="display:flex;gap:.75rem;font-size:.9rem;line-height:1.65;color:#9ca3af;"><span style="color:#3b82f6;margin-top:.45rem;flex-shrink:0;font-size:.6rem;">●</span>Developed high-performance, scalable RESTful APIs in .NET Core for mobile application support, implementing JWT-based authentication, RBAC, and seamless integration to ensure secure access.</li>
+            <li style="display:flex;gap:.75rem;font-size:.9rem;line-height:1.65;color:#9ca3af;"><span style="color:#3b82f6;margin-top:.45rem;flex-shrink:0;font-size:.6rem;">●</span>Integrated third-party libraries like Hangfire for background jobs, Firebase push notifications, and OTP-based login to enhance user experience and security.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Job 2 -->
+      <div class="reveal reveal-delay-2" style="position:relative;">
+        <div class="timeline-dot" style="position:absolute;left:-3.1rem;top:.35rem;"></div>
+        <div class="glass-card" style="border-radius:1.5rem;padding:2rem;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:1.25rem;">
+            <div>
+              <h3 class="font-display" style="font-size:1.15rem;font-weight:700;margin-bottom:.35rem;">Trainee Software Engineer</h3>
+              <div style="display:flex;align-items:center;gap:.4rem;color:#3b82f6;font-size:.9rem;font-weight:500;">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Tatvasoft — Ahmedabad, India
+              </div>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;padding:.3rem .875rem;border-radius:9999px;background:rgba(255,255,255,.06);white-space:nowrap;flex-shrink:0;" class="text-muted">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              January 2024 – June 2024
+            </div>
+          </div>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.75rem;">
+            <li style="display:flex;gap:.75rem;font-size:.9rem;line-height:1.65;color:#9ca3af;"><span style="color:#3b82f6;margin-top:.45rem;flex-shrink:0;font-size:.6rem;">●</span>Developed proficiency in front-end technologies (HTML, CSS, JavaScript) and gained expertise in .NET framework, repository patterns, and project structure for building scalable applications.</li>
+            <li style="display:flex;gap:.75rem;font-size:.9rem;line-height:1.65;color:#9ca3af;"><span style="color:#3b82f6;margin-top:.45rem;flex-shrink:0;font-size:.6rem;">●</span>Designed and optimized databases using PostgreSQL and SQL Server to support enterprise-level projects.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ PROJECTS ══════════════════════ -->
+<section id="projects" style="padding:6rem 0;">
+  <div style="max-width:72rem;margin:0 auto;padding:0 1.25rem;">
+
+    <div class="reveal" style="margin-bottom:3.5rem;">
+      <h2 class="section-title" style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:.75rem;">Featured Work</h2>
+      <p class="text-muted" style="font-size:1.05rem;">Selected projects that showcase my technical expertise.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1.5rem;">
+
+      <!-- Hallo Doc -->
+      <div class="glass-card tilt-card reveal" style="border-radius:1.5rem;padding:2rem;display:flex;flex-direction:column;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-4rem;right:-4rem;width:12rem;height:12rem;background:radial-gradient(circle,rgba(59,130,246,.2),transparent);border-radius:50%;transition:transform .7s;pointer-events:none;"></div>
+        <div style="position:relative;z-index:1;flex:1;">
+          <h3 class="font-display" style="font-size:1.3rem;font-weight:700;margin-bottom:.75rem;transition:color .2s;">Hallo Doc</h3>
+          <p class="text-muted" style="font-size:.875rem;line-height:1.7;margin-bottom:1.5rem;">Comprehensive ERP platform for doctors, patients, and admins with end-to-end case tracking, location tracking, case scheduling, request assignment, spam blocking, and real-time updates.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.5rem;">
+            <span class="chip">.NET MVC</span><span class="chip">PostgreSQL</span><span class="chip">HTML/CSS/JS</span><span class="chip">Git</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,.07);padding-top:1.25rem;margin-top:auto;">
+          <a href="https://github.com/RahulShah0810/HalloDoc" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:600;color:#9ca3af;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='inherit'" onmouseout="this.style.color='#9ca3af'">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            View on GitHub
+          </a>
+        </div>
+      </div>
+
+      <!-- Inventory-Order Management -->
+      <div class="glass-card tilt-card reveal reveal-delay-1" style="border-radius:1.5rem;padding:2rem;display:flex;flex-direction:column;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-4rem;right:-4rem;width:12rem;height:12rem;background:radial-gradient(circle,rgba(16,185,129,.2),transparent);border-radius:50%;pointer-events:none;"></div>
+        <div style="position:relative;z-index:1;flex:1;">
+          <h3 class="font-display" style="font-size:1.3rem;font-weight:700;margin-bottom:.75rem;">Inventory-Order Management</h3>
+          <p class="text-muted" style="font-size:.875rem;line-height:1.7;margin-bottom:1.5rem;">Role-based system managing products, stock, and orders across Admin, Distributor, and Dealer levels. Features Firebase Cloud Messaging for real-time order status notifications and smooth supply chain operations.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.5rem;">
+            <span class="chip">.NET Web API</span><span class="chip">PostgreSQL</span><span class="chip">Firebase</span><span class="chip">Postman</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,.07);padding-top:1.25rem;margin-top:auto;">
+          <a href="https://github.com/RahulShah0810/Inventory-Order-Management" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:600;color:#9ca3af;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='inherit'" onmouseout="this.style.color='#9ca3af'">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            View on GitHub
+          </a>
+        </div>
+      </div>
+
+      <!-- Tiles Finders -->
+      <div class="glass-card tilt-card reveal reveal-delay-2" style="border-radius:1.5rem;padding:2rem;display:flex;flex-direction:column;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-4rem;right:-4rem;width:12rem;height:12rem;background:radial-gradient(circle,rgba(249,115,22,.2),transparent);border-radius:50%;pointer-events:none;"></div>
+        <div style="position:relative;z-index:1;flex:1;">
+          <h3 class="font-display" style="font-size:1.3rem;font-weight:700;margin-bottom:.75rem;">Tiles Finders</h3>
+          <p class="text-muted" style="font-size:.875rem;line-height:1.7;margin-bottom:1.5rem;">Tile-specific 3D platform for manufacturers, wholesalers, and dealers to showcase products with 360° mockup views and direct Pinterest upload via Pinterest API. Includes virtual showrooms and comprehensive admin panel.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.5rem;">
+            <span class="chip">.NET MVC</span><span class="chip">SQL Server</span><span class="chip">Dapper</span><span class="chip">Pinterest API</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,.07);padding-top:1.25rem;margin-top:auto;">
+          <a href="https://github.com/RahulShah0810/TilesFinder" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:600;color:#9ca3af;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='inherit'" onmouseout="this.style.color='#9ca3af'">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            View on GitHub
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ FREELANCE / HIRE ME ══════════ -->
+<section id="hire" style="padding:6rem 0;">
+  <div style="max-width:72rem;margin:0 auto;padding:0 1.25rem;">
+
+    <!-- Big CTA banner -->
+    <div class="reveal" style="border-radius:2rem;padding:4rem 2.5rem;text-align:center;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(139,92,246,.08));border:1px solid rgba(59,130,246,.2);">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(59,130,246,.12),transparent 70%);pointer-events:none;"></div>
+
+      <div class="badge" style="margin:0 auto 2rem;width:fit-content;font-size:.85rem;">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Open for Freelance
+      </div>
+
+      <h2 class="font-display reveal reveal-delay-1" style="font-size:clamp(2rem,5vw,3.25rem);font-weight:800;letter-spacing:-.03em;margin-bottom:1rem;line-height:1.1;">
+        Best Quality Work<br>
+        <span class="gradient-text">at the Best Price</span>
+      </h2>
+
+      <p class="reveal reveal-delay-2" style="font-size:clamp(.95rem,2vw,1.15rem);color:#9ca3af;max-width:38rem;margin:0 auto 3rem;line-height:1.75;">
+        I believe great software shouldn't cost a fortune. I deliver enterprise-grade .NET APIs, backend systems, and full-stack solutions with the attention to detail of a senior engineer — priced to fit your budget.
+      </p>
+
+      <!-- Service cards -->
+      <div class="reveal reveal-delay-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1rem;margin-bottom:3rem;text-align:left;">
+        <div class="glass-card" style="border-radius:1.25rem;padding:1.5rem;">
+          <div style="font-size:1.5rem;margin-bottom:.75rem;">⚡</div>
+          <h4 class="font-display" style="font-weight:700;margin-bottom:.4rem;font-size:.95rem;">API Development</h4>
+          <p class="text-muted" style="font-size:.8rem;line-height:1.6;">Scalable RESTful APIs in .NET Core with JWT auth, RBAC, and clean architecture.</p>
+        </div>
+        <div class="glass-card" style="border-radius:1.25rem;padding:1.5rem;">
+          <div style="font-size:1.5rem;margin-bottom:.75rem;">🗄️</div>
+          <h4 class="font-display" style="font-weight:700;margin-bottom:.4rem;font-size:.95rem;">Database Design</h4>
+          <p class="text-muted" style="font-size:.8rem;line-height:1.6;">Optimized SQL Server &amp; PostgreSQL schemas, stored procedures, and performance tuning.</p>
+        </div>
+        <div class="glass-card" style="border-radius:1.25rem;padding:1.5rem;">
+          <div style="font-size:1.5rem;margin-bottom:.75rem;">🔔</div>
+          <h4 class="font-display" style="font-weight:700;margin-bottom:.4rem;font-size:.95rem;">Integrations</h4>
+          <p class="text-muted" style="font-size:.8rem;line-height:1.6;">Firebase push notifications, third-party APIs, background jobs with Hangfire, OTP login.</p>
+        </div>
+        <div class="glass-card" style="border-radius:1.25rem;padding:1.5rem;">
+          <div style="font-size:1.5rem;margin-bottom:.75rem;">🏗️</div>
+          <h4 class="font-display" style="font-weight:700;margin-bottom:.4rem;font-size:.95rem;">Full-Stack Apps</h4>
+          <p class="text-muted" style="font-size:.8rem;line-height:1.6;">End-to-end web applications with .NET MVC backend and modern HTML/CSS/JS frontend.</p>
+        </div>
+      </div>
+
+      <!-- Why me -->
+      <div class="reveal reveal-delay-4" style="display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem;margin-bottom:2.5rem;font-size:.875rem;font-weight:500;">
+        <span style="display:flex;align-items:center;gap:.4rem;color:#9ca3af;"><span style="color:#22c55e;">✓</span> On-time delivery</span>
+        <span style="display:flex;align-items:center;gap:.4rem;color:#9ca3af;"><span style="color:#22c55e;">✓</span> Clean, documented code</span>
+        <span style="display:flex;align-items:center;gap:.4rem;color:#9ca3af;"><span style="color:#22c55e;">✓</span> Free revisions</span>
+        <span style="display:flex;align-items:center;gap:.4rem;color:#9ca3af;"><span style="color:#22c55e;">✓</span> Direct communication</span>
+        <span style="display:flex;align-items:center;gap:.4rem;color:#9ca3af;"><span style="color:#22c55e;">✓</span> Competitive pricing</span>
+      </div>
+
+      <a href="#contact" class="btn-primary reveal reveal-delay-5" style="font-size:1rem;padding:1rem 2.5rem;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Let's Talk — Hire Me
+      </a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════ CONTACT ═══════════════════════ -->
+<section id="contact" style="padding:6rem 0;">
+  <div style="max-width:72rem;margin:0 auto;padding:0 1.25rem;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;">
+
+      <!-- Left: info -->
+      <div class="reveal">
+        <h2 class="section-title" style="font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;margin-bottom:1.25rem;line-height:1.1;">
+          Let's Build Something<br>
+          <span class="text-primary">Together.</span>
+        </h2>
+        <p class="text-muted" style="font-size:1rem;line-height:1.75;margin-bottom:2.5rem;max-width:26rem;">
+          I'm available for freelance projects and new opportunities. Whether you have a project idea or just want to chat, reach out — I respond fast.
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:1.25rem;margin-bottom:2.5rem;">
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="icon-circle glass">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <p class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.15rem;">Email</p>
+              <a href="mailto:rahul0810shah@gmail.com" style="font-weight:600;font-size:.95rem;text-decoration:none;color:inherit;transition:color .2s;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='inherit'">rahul0810shah@gmail.com</a>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="icon-circle glass">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.07 6.07l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <p class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.15rem;">Phone</p>
+              <a href="tel:+919898336566" style="font-weight:600;font-size:.95rem;text-decoration:none;color:inherit;transition:color .2s;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='inherit'">+91 98983 36566</a>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="icon-circle glass">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <p class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.15rem;">Location</p>
+              <p style="font-weight:600;font-size:.95rem;margin:0;">Ahmedabad, Gujarat, India</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social links -->
+        <div style="display:flex;gap:.75rem;">
+          <a href="https://www.linkedin.com/in/rahul0810shah/" target="_blank" rel="noopener" class="social-btn" aria-label="LinkedIn">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a href="https://github.com/RahulShah0810" target="_blank" rel="noopener" class="social-btn" aria-label="GitHub">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+          <a href="mailto:rahul0810shah@gmail.com" class="social-btn" aria-label="Email">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: form -->
+      <div class="reveal reveal-delay-2">
+        <form id="contact-form" class="glass-card" style="border-radius:1.75rem;padding:2.25rem;display:flex;flex-direction:column;gap:1.25rem;">
+          <div style="display:flex;flex-direction:column;gap:.5rem;">
+            <label style="font-size:.825rem;font-weight:600;">Name</label>
+            <input type="text" name="name" required placeholder="John Doe" class="form-input" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.5rem;">
+            <label style="font-size:.825rem;font-weight:600;">Email</label>
+            <input type="email" name="email" required placeholder="john@example.com" class="form-input" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.5rem;">
+            <label style="font-size:.825rem;font-weight:600;">Message</label>
+            <textarea name="message" rows="4" required placeholder="Tell me about your project…" class="form-input"></textarea>
+          </div>
+          <button type="submit" id="submit-btn" class="btn-primary" style="justify-content:center;margin-top:.25rem;">
+            Send Message
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ FOOTER ════════════════════════ -->
+<footer style="padding:2rem 0;border-top:1px solid rgba(255,255,255,.07);">
+  <div style="max-width:72rem;margin:0 auto;padding:0 1.25rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <p class="text-muted" style="font-size:.85rem;font-weight:500;">
+      Built with <span style="color:#ef4444;">♥</span> by Rahul Shah &copy; <span id="year"></span>
+    </p>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <a href="mailto:rahul0810shah@gmail.com" class="text-muted" style="transition:color .2s;text-decoration:none;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='#9ca3af'">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </a>
+      <a href="https://github.com/RahulShah0810" target="_blank" rel="noopener" class="text-muted" style="transition:color .2s;text-decoration:none;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='#9ca3af'">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/rahul0810shah/" target="_blank" rel="noopener" class="text-muted" style="transition:color .2s;text-decoration:none;" onmouseover="this.style.color='#3b82f6'" onmouseout="this.style.color='#9ca3af'">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════ RESPONSIVE OVERRIDES ══════════ -->
+<style>
+  @media(max-width:768px){
+    #contact > div > div > div:last-child { grid-column: 1 }
+    #contact > div > div { grid-template-columns: 1fr !important; gap: 2.5rem !important; }
+    .hidden-mobile { display: none !important; }
+    #hamburger { display: flex !important; }
+  }
+  @media(min-width:769px){ #mobile-menu { display:none !important; } }
+</style>
+
+
+<!-- ═══════════════════ JAVASCRIPT ════════════════════ -->
+<script>
+  /* ── Year ─────────────────────────────────────────── */
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ── Theme ────────────────────────────────────────── */
+  const html = document.documentElement;
+  const iconSun  = document.getElementById('icon-sun');
+  const iconMoon = document.getElementById('icon-moon');
+
+  function applyTheme(theme) {
+    if (theme === 'light') {
+      html.classList.remove('dark'); html.classList.add('light');
+      iconSun.style.display = 'none'; iconMoon.style.display = 'block';
+      document.getElementById('preloader').style.background = '#ffffff';
+    } else {
+      html.classList.remove('light'); html.classList.add('dark');
+      iconSun.style.display = 'block'; iconMoon.style.display = 'none';
+      document.getElementById('preloader').style.background = '#0a0a0a';
+    }
+    // Body colour
+    document.body.style.background = theme === 'light' ? '#ffffff' : '#0a0a0a';
+    document.body.style.color      = theme === 'light' ? '#0a0a0a' : '#f8f8f8';
+  }
+
+  function toggleTheme() {
+    const isDark = html.classList.contains('dark');
+    const next = isDark ? 'light' : 'dark';
+    localStorage.setItem('portfolio-theme', next);
+    applyTheme(next);
+  }
+
+  // Init from storage
+  applyTheme(localStorage.getItem('portfolio-theme') || 'dark');
+
+  /* ── Mobile menu ──────────────────────────────────── */
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconMenuEl = document.getElementById('icon-menu');
+  const iconXEl    = document.getElementById('icon-x');
+
+  function toggleMenu() {
+    const open = mobileMenu.classList.toggle('open');
+    iconMenuEl.style.display = open ? 'none'  : 'block';
+    iconXEl.style.display    = open ? 'block' : 'none';
+  }
+  function closeMenu() {
+    mobileMenu.classList.remove('open');
+    iconMenuEl.style.display = 'block';
+    iconXEl.style.display    = 'none';
+  }
+
+  /* ── Navbar scroll ────────────────────────────────── */
+  const navbar  = document.getElementById('navbar');
+  const navInner = document.getElementById('nav-inner');
+  window.addEventListener('scroll', () => {
+    const s = window.scrollY > 20;
+    navbar.style.paddingTop    = s ? '.75rem' : '1.25rem';
+    navbar.style.paddingBottom = s ? '.75rem' : '1.25rem';
+    if (s) navInner.classList.add('scrolled');
+    else   navInner.classList.remove('scrolled');
+  });
+
+  /* ── Preloader ────────────────────────────────────── */
+  const preloader = document.getElementById('preloader');
+  const counter   = document.getElementById('preloader-counter');
+  const ring      = document.getElementById('preloader-ring');
+  const CIRCUM    = 301.59;
+  let count = 0;
+  ring.style.strokeDashoffset = CIRCUM;
+
+  const timer = setInterval(() => {
+    count++;
+    if (count <= 80 || Math.random() > 0.4) {
+      counter.textContent = String(count).padStart(3, '0') + ' %';
+      ring.style.strokeDashoffset = CIRCUM - (CIRCUM * count / 100);
+    }
+    if (count >= 100) {
+      clearInterval(timer);
+      counter.textContent = '100 %';
+      ring.style.strokeDashoffset = 0;
+      setTimeout(() => {
+        preloader.style.opacity   = '0';
+        preloader.style.transform = 'translateY(-60px)';
+        setTimeout(() => preloader.style.display = 'none', 800);
+      }, 350);
+    }
+  }, 20);
+
+  /* ── Scroll reveal ────────────────────────────────── */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('revealed');
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '-40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  /* ── Tilt effect ──────────────────────────────────── */
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r  = card.getBoundingClientRect();
+      const rx = ((e.clientY - r.top  - r.height / 2) / (r.height / 2)) * -7;
+      const ry = ((e.clientX - r.left - r.width  / 2) / (r.width  / 2)) *  7;
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02,1.02,1.02)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+    });
+  });
+
+  /* ── Toast ────────────────────────────────────────── */
+  function showToast(title, msg) {
+    const t = document.createElement('div');
+    t.className = 'toast glass-card';
+    t.innerHTML = `<div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;margin-bottom:.3rem;font-size:.9rem;">${title}</div><div class="text-muted" style="font-size:.82rem;">${msg}</div>`;
+    document.body.appendChild(t);
+    setTimeout(() => {
+      t.style.opacity   = '0';
+      t.style.transform = 'translateY(16px)';
+      setTimeout(() => t.remove(), 300);
+    }, 3200);
+  }
+
+  /* ── Contact form ─────────────────────────────────── */
+  document.getElementById('contact-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = 'Send Message <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;margin-left:.3rem;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+      btn.disabled = false;
+      e.target.reset();
+      showToast('Message sent! ✓', "Thanks for reaching out. I'll get back to you soon.");
+    }, 1000);
+  });
+</script>
+
+</body>
 </html>
