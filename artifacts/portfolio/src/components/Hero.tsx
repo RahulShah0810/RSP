@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowDown, FileText, Briefcase } from "lucide-react";
+import { FileText, Briefcase } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -78,18 +78,6 @@ export function Hero() {
         </motion.div>
       </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 1 }}
-        className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground"
-      >
-        <span className="text-xs tracking-widest uppercase font-semibold">
-          Scroll
-        </span>
-        <ArrowDown className="w-4 h-4 animate-bounce" />
-      </motion.div>
     </section>
   );
 }
